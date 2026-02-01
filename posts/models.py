@@ -18,6 +18,8 @@ class Save(models.Model):
         on_delete=models.CASCADE, related_name='saves_posts')
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self) -> str:
+        return self.user.username + ' ' + str(self.post.id)
 
 class Like(models.Model):
     user = models.ForeignKey(CustomUser, 
@@ -25,6 +27,9 @@ class Like(models.Model):
     post = models.ForeignKey(Post, 
         on_delete=models.CASCADE, related_name='likes_posts')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return self.user.username + ' ' + str(self.post.id)
 
 
 class Comment(models.Model):

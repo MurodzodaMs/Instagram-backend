@@ -8,5 +8,5 @@ urlpatterns = [
     path('<int:pk>/like/act/', LikeCreateAPIView.as_view()), # create/delete like
     path('<int:pk>/comment/', CommentListCreateAPIView.as_view()), # list/create comments
     path('<int:pk>/comment/<int:com_id>/act/', CommentDestroyAPIView.as_view()), # delete comment
-    path('<int:pk>/save/act/', max), # create/delete save 
+    path('<int:pk>/save/act/', SaveCreateAPIView.as_view()), # create/delete save 
 ] 

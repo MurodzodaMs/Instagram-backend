@@ -64,3 +64,12 @@ class CommentCreateSerializer(serializers.ModelSerializer):
         model = Comment
         fields = ['id', 'user', 'post', 'comment', 'created_at']
         read_only_fields = ['id', 'created_at']
+
+
+class SaveCreateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Save
+        fields = ['user', 'post', 'created_at']
+        read_only_fields = ['user', 'created_at']
+

@@ -50,6 +50,28 @@ class LikeCreateAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+class SaveCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        user = request.user
+        post = Post.objects.filter(id=pk).first()
+        
+        if not post:
+            return Response({'detail':'not found this post'}, status=status.HTTP_400_BAD_REQUEST)
+        save = Save.objects.filter(post=post, user=user).first()
+        if save:
+            save.delete()
+            return Response({'detail':'like deleted'}, status=status.HTTP_204_NO_CONTENT)            
+        serializer = SaveCreateSerializer(
+            data={'post': post.id}  # type: ignore
+        )        
+        if serializer.is_valid():
+            serializer.save(user=user)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
 class CommentListCreateAPIView(generics.ListCreateAPIView):
     queryset = Comment.objects.select_related('user')
     permission_classes = [IsAuthenticated]
@@ -96,4 +118,4 @@ class CommentDestroyAPIView(APIView):
         comment.delete()
         return Response({'detail':'comment deleted'}, 
                         status=status.HTTP_204_NO_CONTENT)
-    
+
