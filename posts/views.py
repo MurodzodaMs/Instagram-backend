@@ -1,0 +1,99 @@
+from rest_framework.views import APIView
+from rest_framework import status, generics
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser
+
+from .models import *
+from .serializers import *
+from .permissions import *
+
+
+class PostListAPIView(generics.ListAPIView):
+    serializer_class = PostSerializer
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+    queryset = Post.objects.filter(owner__is_private=False, is_deleted=False)
+
+
+class PostRetrieveAPIView(generics.RetrieveAPIView):
+    serializer_class = PostSerializer
+    permission_classes = [IsAuthenticated]
+    queryset = Post.objects.filter(owner__is_private=False, is_deleted=False)
+
+
+class LikeListAPIView(generics.ListAPIView):
+    queryset = Like.objects.select_related('user')
+    serializer_class = LikeListSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class LikeCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request, pk):
+        user = request.user
+        post = Post.objects.filter(id=pk).first()
+        
+        if not post:
+            return Response({'detail':'not found this post'}, status=status.HTTP_400_BAD_REQUEST)
+        like = Like.objects.filter(post=post, user=user).first()
+        if like:
+            like.delete()
+            return Response({'detail':'like deleted'}, status=status.HTTP_204_NO_CONTENT)            
+        serializer = LikeCreateSerializer(
+            data={'post': post.id}  # type: ignore
+        )        
+        if serializer.is_valid():
+            serializer.save(user=user)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CommentListCreateAPIView(generics.ListCreateAPIView):
+    queryset = Comment.objects.select_related('user')
+    permission_classes = [IsAuthenticated]
+
+    
+    def get_serializer(self, *args, **kwargs):
+        if self.request.method == 'POST':
+            return CommentCreateSerializer()
+        elif self.request.method == 'GET':
+            return CommentListSerializer()
+        
+    def list(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        serializer = CommentListSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    def post(self, request, *args, **kwargs):
+        user = request.user
+        post = Post.objects.filter(id=kwargs['pk']).first()
+        
+        if not post:
+            return Response({'detail':'not found this post'}, status=status.HTTP_400_BAD_REQUEST)
+    
+        
+        serializer = CommentCreateSerializer(
+            data={'post': post.id, 'comment' : request.data.get('comment')},  # type: ignore
+            context={'request':request}
+        )        
+        if serializer.is_valid():
+            serializer.save(user=user)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
+
+
+class CommentDestroyAPIView(APIView):
+    permission_classes = [IsAuthenticated, IsOwnerComment]
+    
+    def delete(self, request, pk, com_id):
+        comment = Comment.objects.filter(id=com_id).first()
+        if not comment:
+            return Response({'detail':'not found'}, 
+                            status=status.HTTP_404_NOT_FOUND)
+        comment.delete()
+        return Response({'detail':'comment deleted'}, 
+                        status=status.HTTP_204_NO_CONTENT)
+    
