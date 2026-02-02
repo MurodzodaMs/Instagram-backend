@@ -19,7 +19,7 @@ class Save(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
-        return self.user.username + ' ' + str(self.post.id)
+        return self.user.username + ' ' + str(self.post.id)  # type: ignore
 
 class Like(models.Model):
     user = models.ForeignKey(CustomUser, 
@@ -29,7 +29,7 @@ class Like(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
-        return self.user.username + ' ' + str(self.post.id)
+        return self.user.username + ' ' + str(self.post.id)  # type: ignore
 
 
 class Comment(models.Model):

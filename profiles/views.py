@@ -34,3 +34,24 @@ class PostCreateAPIView(APIView):
             serializer.save(owner=owner)
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class MySaveListAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = Save.objects.filter(user=request.user).select_related('post')
+        serializer = LikeSaveSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+class MyLikeListAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = Like.objects.filter(user=request.user).select_related('post')
+        serializer = LikeSaveSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+ 
+
+    

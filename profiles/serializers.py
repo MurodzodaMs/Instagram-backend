@@ -36,6 +36,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ['user', 'follows', 'followers', 
                             'posts_count', 'posts']
 
+
     def get_follows(self, obj):
         return Follow.objects.filter(user1=obj.user).count()
 
@@ -49,5 +50,9 @@ class ProfileSerializer(serializers.ModelSerializer):
         posts = Post.objects.filter(owner=obj.user)
         return PostAuthorGetSerializer(posts, many=True).data
 
-
+class LikeSaveSerializer(serializers.ModelSerializer):
+    post = PostAuthorGetSerializer()
+    class Meta:
+        model = Save
+        fields = ['post', 'created_at']
 
