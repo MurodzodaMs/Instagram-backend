@@ -52,6 +52,21 @@ class MyLikeListAPIView(APIView):
         serializer = LikeSaveSerializer(queryset, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
- 
+class MyFollowersListAPIView(APIView):
+    permission_classes = [IsAuthenticated]
 
-    
+    def get(self, request):
+        queryset = Follow.objects.filter(user2=request.user).select_related('user1')
+        serializer = MyFollowerSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class MyFollowsListAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = Follow.objects.filter(user1=request.user).select_related('user2')
+        serializer = MyFollowSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+

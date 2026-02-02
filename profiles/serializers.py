@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from accounts.serializers import UserSerializer
+from accounts.serializers import UserSerializer, UserProfileSerializer
 from posts.serializers import PostSerializer
 from posts.models import Post
 from .models import *
@@ -56,3 +56,18 @@ class LikeSaveSerializer(serializers.ModelSerializer):
         model = Save
         fields = ['post', 'created_at']
 
+
+class MyFollowerSerializer(serializers.ModelSerializer):
+    user1 = UserProfileSerializer()
+
+    class Meta:
+        model = Follow
+        fields = ['user1', 'created_at']
+
+
+class MyFollowSerializer(serializers.ModelSerializer):
+    user2 = UserProfileSerializer()
+
+    class Meta:
+        model = Follow
+        fields = ['user2', 'created_at']
