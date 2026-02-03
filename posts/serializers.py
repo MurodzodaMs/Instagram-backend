@@ -54,7 +54,6 @@ class CommentListSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'comment', 'created_at']
 
 
-
 class CommentCreateSerializer(serializers.ModelSerializer):
     user = serializers.HiddenField(
         default=serializers.CurrentUserDefault()
@@ -62,9 +61,8 @@ class CommentCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Comment
-        fields = ['id', 'user', 'post', 'comment', 'created_at']
+        fields = ['id', 'user', 'comment', 'created_at']
         read_only_fields = ['id', 'created_at']
-
 
 class SaveCreateSerializer(serializers.ModelSerializer):
 

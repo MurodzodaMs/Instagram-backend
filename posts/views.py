@@ -23,9 +23,12 @@ class PostRetrieveAPIView(generics.RetrieveAPIView):
 
 
 class LikeListAPIView(generics.ListAPIView):
-    queryset = Like.objects.select_related('user')
     serializer_class = LikeListSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Like.objects.filter(post__id=self.kwargs['pk']).select_related('user')
+    
 
 
 class LikeCreateAPIView(APIView):
@@ -73,9 +76,11 @@ class SaveCreateAPIView(APIView):
 
 
 class CommentListCreateAPIView(generics.ListCreateAPIView):
-    queryset = Comment.objects.select_related('user')
     permission_classes = [IsAuthenticated]
 
+
+    def get_queryset(self):
+        return Comment.objects.filter(post__id=self.kwargs['pk']).select_related('user')
     
     def get_serializer(self, *args, **kwargs):
         if self.request.method == 'POST':
@@ -88,6 +93,7 @@ class CommentListCreateAPIView(generics.ListCreateAPIView):
         serializer = CommentListSerializer(queryset, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
+    
     def post(self, request, *args, **kwargs):
         user = request.user
         post = Post.objects.filter(id=kwargs['pk']).first()
@@ -97,11 +103,11 @@ class CommentListCreateAPIView(generics.ListCreateAPIView):
     
         
         serializer = CommentCreateSerializer(
-            data={'post': post.id, 'comment' : request.data.get('comment')},  # type: ignore
+            data=request.data,
             context={'request':request}
         )        
         if serializer.is_valid():
-            serializer.save(user=user)
+            serializer.save(post=post)
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         

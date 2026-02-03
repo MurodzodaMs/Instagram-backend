@@ -37,6 +37,7 @@ class SearchUserAPIView(APIView):
 
 
 class UserReadAPIView(generics.RetrieveAPIView):
+    queryset = CustomUser.objects.all()
     permission_classes = [IsAuthenticated]
     serializer_class = UsersProfileSerializer
     # parser_classes = [MultiPartParser, FormParser]

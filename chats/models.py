@@ -10,5 +10,5 @@ class Chat(models.Model):
 class Message(models.Model):
     sender = models.ForeignKey(CustomUser , on_delete=models.CASCADE, related_name='user_message')
     chat = models.ForeignKey(Chat, on_delete=models.CASCADE, related_name='chat_message')
-    created_at = models.DateTimeField(auto_now_add=False)
+    created_at = models.DateTimeField(auto_now_add=True)
     message = models.TextField()
